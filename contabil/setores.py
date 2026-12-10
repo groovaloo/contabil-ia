@@ -24,7 +24,7 @@ REGRAS = (
       "spar", "meu super", "supermercado", "hipermercado"),
      "Despesas Gerais Familiares", PROVAVEL,
      "supermercado; se foi refeição no restaurante da loja, é Restauração e Alojamento"),
-    (("farmacia", "parafarmacia"), "Saúde", PERGUNTAR,
+    (("farmacia", "parafarmacia", "pharmacontinente", "wells"), "Saúde", PERGUNTAR,
      "farmácia: é Saúde se forem medicamentos (IVA 6 %) ou com receita; o resto é despesa geral"),
     (("restaurante", "cafe", "pastelaria", "snack", "hotel", "hostel", "alojamento"),
      "Restauração e Alojamento", PROVAVEL, "restauração ou alojamento"),

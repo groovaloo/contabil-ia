@@ -34,6 +34,10 @@ class TestSetores(unittest.TestCase):
         self.assertIsNone(p["setor_proposto"])
         self.assertEqual(p["certeza"], "perguntar")
 
+    def test_loja_de_saude_de_supermercado_e_farmacia(self):
+        p = setores.propor(f("Pharmacontinente - Saude e Higiene S A"))
+        self.assertEqual((p["setor_proposto"], p["certeza"]), ("Saúde", "perguntar"))
+
     def test_palavra_a_meio_nao_conta(self):
         self.assertIsNone(setores.propor(f("Transpar Lda"))["setor_proposto"])  # não é "spar"
 

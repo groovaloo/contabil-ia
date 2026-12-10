@@ -28,10 +28,17 @@ No e-Fatura (Faturação › Adquirente), cada fatura tem uma **Situação**. "P
 3. Uma **pessoa** confere a proposta e classifica no e-Fatura. O contabil-ia **não submete nada** no portal (regra do projeto: portais só leitura).
 4. O que ficar em "perguntar" passa a pergunta ao cliente (rascunho, como em `pendencias.py`).
 
+## Códigos de setor que a página do e-Fatura usa (visto a 10/12/2026)
+A tabela da página tem, por fatura, `actividadeEmitente` (vazio nas pendentes) e `estadoBeneficioDesc` (Pendente/Registado). Códigos vistos com emitentes reais:
+- **C05** = Saúde (farmácias); **C06** = Educação (escola de condução); **C99** = Outros / Despesas Gerais Familiares (eletrónica, telecomunicações, Via Verde, bancos).
+O CSV exportado traz o mesmo em palavras na coluna "Setor" (vazia nas pendentes).
+O período por omissão da pesquisa são só os últimos meses: para o ano todo, mudar "Data Início" para 1 de janeiro antes de exportar.
+
 ## Cuidados conhecidos
 - Um supermercado pode ter restaurante na loja: uma refeição lá é **Restauração e Alojamento** (dedução de parte do IVA), não despesa geral. Por isso supermercado é "provável", não "certo".
 - O CSV não traz os CAE do emitente nem as opções que o e-Fatura oferece; a proposta tem de ser uma das que o ecrã "Resolver pendências" mostrar.
 - Nota de crédito vem com total positivo no CSV.
+- Lojas de saúde de cadeias de supermercado (ex.: Pharmacontinente) são outra empresa e outro NIF: tratar como farmácia (perguntar), não como supermercado.
 
 Fontes:
 - https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Cidadaos/Rendimentos/Declaracao/e_Fatura (causas, setores, prazo)
