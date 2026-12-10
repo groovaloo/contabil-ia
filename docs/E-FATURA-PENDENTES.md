@@ -34,6 +34,13 @@ A tabela da página tem, por fatura, `actividadeEmitente` (vazio nas pendentes) 
 O CSV exportado traz o mesmo em palavras na coluna "Setor" (vazia nas pendentes).
 O período por omissão da pesquisa são só os últimos meses: para o ano todo, mudar "Data Início" para 1 de janeiro antes de exportar.
 
+## O ecrã "Resolver Pendências" (visto a 10/12/2026)
+- Endereço: `faturas.portaldasfinancas.gov.pt/efatura/adquirente/resolver-pendencias` (painel do adquirente › "Complementar Informação Faturas").
+- Mostra todas as pendentes de todos os anos abertos, com caixa por fatura e "Selecionar Tudo"; o filtro "Qualquer palavra" (em "Critérios de Filtragem") filtra pelo nome do emitente.
+- Setores em botões (SAUDE, EDUCACAO, ..., OUTRO = Despesas Gerais Familiares). "Resolver N Pendências" grava; aparece "Foram resolvidas N faturas".
+- **Cuidado:** a fatura aberta no painel da direita também entra na seleção quando se escolhe o setor. Para classificar em lote sem apanhar outra: filtrar por um emitente, "Selecionar Tudo", conferir "Selecionadas: N" antes de carregar em Resolver.
+- O painel inicial mostra as deduções provisórias por setor. Despesas Gerais Familiares têm teto de 250 €: se já estiver no teto, classificar mais faturas lá não muda o IRS (mas tira-as da lista de pendentes).
+
 ## Cuidados conhecidos
 - Um supermercado pode ter restaurante na loja: uma refeição lá é **Restauração e Alojamento** (dedução de parte do IVA), não despesa geral. Por isso supermercado é "provável", não "certo".
 - O CSV não traz os CAE do emitente nem as opções que o e-Fatura oferece; a proposta tem de ser uma das que o ecrã "Resolver pendências" mostrar.
