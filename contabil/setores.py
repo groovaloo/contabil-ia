@@ -25,7 +25,7 @@ REGRAS = (
      "Despesas Gerais Familiares", PROVAVEL,
      "supermercado; se foi refeição no restaurante da loja, é Restauração e Alojamento"),
     (("farmacia", "parafarmacia", "pharmacontinente", "wells"), "Saúde", PERGUNTAR,
-     "farmácia: é Saúde se forem medicamentos (IVA 6 %) ou com receita; o resto é despesa geral"),
+     "farmácia: Saúde se isento ou IVA 6 %; a 23 % só com receita médica associada no e-Fatura (CIRS 78.º-C)"),
     (("restaurante", "cafe", "pastelaria", "snack", "hotel", "hostel", "alojamento"),
      "Restauração e Alojamento", PROVAVEL, "restauração ou alojamento"),
     (("ginasio", "fitness", "gym"), "Ginásios", PROVAVEL, "ginásio"),

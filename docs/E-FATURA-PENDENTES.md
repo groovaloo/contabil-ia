@@ -13,7 +13,8 @@ No e-Fatura (Faturação › Adquirente), cada fatura tem uma **Situação**. "P
 - **Setor**: só os que o e-Fatura oferece para aquele emitente. Lista oficial dos setores:
   Despesas Gerais Familiares (Outros); Saúde; Educação; Habitação (Imóveis); Lares; Reparação de Automóveis; Reparação de Motociclos; Restauração e Alojamento; Cabeleireiros e Institutos de beleza; Atividades Veterinárias; Transportes públicos coletivos (passes); Ginásios; Jornais e Revistas; Trabalho Doméstico; Livros (estabelecimentos especializados); Espetáculos (teatro, música, dança...); Museus e monumentos; Bibliotecas e arquivos.
 - **"Despesa no âmbito da atividade profissional?"**: Sim totalmente / Sim parcialmente / Não. Só faz sentido a quem tem atividade aberta.
-- Saúde à taxa normal de IVA (23 %) precisa de receita médica associada.
+- **Saúde e IVA (CIRS art. 78.º-C, lido a 10/12/2026):** conta como saúde o que é isento de IVA ou à taxa reduzida (6 %), de emitentes de saúde (CAE 86, farmácias 47730, produtos médicos 47740, ótica 47782). O que é à **taxa normal (23 %)** só conta **com receita médica**, e a pessoa tem de a associar no e-Fatura ("Associar Receita"). Sem receita, a parte a 23 % não entra na saúde. Dedução: 15 %, limite global de 1 000 €.
+  Fonte: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78c.aspx
 
 ## Prazo e o que acontece se ninguém fizer nada
 - Prazo oficial: **até ao fim de fevereiro do ano seguinte** (faturas de 2026: até 28/02/2027). Em alguns anos a AT prolongou; confirmar.
