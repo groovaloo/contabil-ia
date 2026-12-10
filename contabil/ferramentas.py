@@ -5,7 +5,7 @@ aprovar uma fatura só se faz no ecrã de revisão, por uma pessoa (`python -m c
 """
 from __future__ import annotations
 
-from . import faturas, pendencias, portais
+from . import efatura, faturas, pendencias, portais, setores
 from .clientes import Registo
 
 ESQUEMAS = {
@@ -28,6 +28,12 @@ ESQUEMAS = {
                                  "data_limite": {"type": "string", "description": "ex.: 15/12"},
                                  "assinatura": {"type": "string"}},
                                 ["nif", "mes", "data_limite"]),
+    "setores_efatura": ("Faturas 'Pendente' do e-Fatura do cliente (CSV exportado num mês) com o setor de dedução "
+                        "proposto, a certeza e o motivo. Não classifica nada no portal: uma pessoa confere e classifica.",
+                        {"nif": {"type": "string"}, "mes": {"type": "string", "description": "AAAA-MM"},
+                         "tem_atividade": {"type": "boolean",
+                                           "description": "o cliente tem atividade por conta própria"}},
+                        ["nif", "mes"]),
     "portais_cliente": ("Diz que user_id usar no trataki-mcp para este cliente e que portais tem ativos.",
                         {"nif": {"type": "string"}}, ["nif"]),
 }
@@ -67,6 +73,12 @@ class Ferramentas:
 
     def rascunho_pedido_cliente(self, nif, mes, data_limite, assinatura="O gabinete"):
         return pendencias.rascunho_pedido(self.registo, nif, mes, data_limite, assinatura)
+
+    def setores_efatura(self, nif, mes, tem_atividade=False):
+        caminho = pendencias.ficheiro_efatura(self.registo, nif, mes)
+        if not caminho.exists():
+            return {"estado": "sem_efatura", "ficheiro_esperado": str(caminho)}
+        return setores.propostas(efatura.ler_csv(caminho), tem_atividade)
 
     def portais_cliente(self, nif):
         return portais.estado(self.registo, nif)

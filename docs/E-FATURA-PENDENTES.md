@@ -1,0 +1,40 @@
+# Faturas pendentes no e-Fatura: o que são e o que o estagiário faz
+
+Escrito a 10/12/2026 para o modelo e para quem retomar. Confirmar sempre as datas no Portal das Finanças antes de cada campanha de IRS.
+
+## O que é uma fatura "Pendente"
+No e-Fatura (Faturação › Adquirente), cada fatura tem uma **Situação**. "Pendente" quer dizer que a AT **não sabe em que setor de dedução a pôr** e precisa que o adquirente (o cliente) diga. Acontece em dois casos (fonte oficial: página e-Fatura do Portal das Finanças):
+1. **O emitente tem várias atividades** (vários CAE em setores diferentes). Ex.: um supermercado que também tem restaurante; uma loja que vende livros e eletrónica.
+2. **O adquirente tem atividade por conta própria** (trabalhador independente). Aí **todas** as faturas ficam pendentes, porque tem de dizer se a despesa é da atividade profissional.
+
+"Registado" quer dizer que já está classificada (pela AT ou pelo cliente). As outras situações (anulado, duplicado, etc.) não pedem nada.
+
+## O que se escolhe em cada pendente
+- **Setor**: só os que o e-Fatura oferece para aquele emitente. Lista oficial dos setores:
+  Despesas Gerais Familiares (Outros); Saúde; Educação; Habitação (Imóveis); Lares; Reparação de Automóveis; Reparação de Motociclos; Restauração e Alojamento; Cabeleireiros e Institutos de beleza; Atividades Veterinárias; Transportes públicos coletivos (passes); Ginásios; Jornais e Revistas; Trabalho Doméstico; Livros (estabelecimentos especializados); Espetáculos (teatro, música, dança...); Museus e monumentos; Bibliotecas e arquivos.
+- **"Despesa no âmbito da atividade profissional?"**: Sim totalmente / Sim parcialmente / Não. Só faz sentido a quem tem atividade aberta.
+- Saúde à taxa normal de IVA (23 %) precisa de receita médica associada.
+
+## Prazo e o que acontece se ninguém fizer nada
+- Prazo oficial: **até ao fim de fevereiro do ano seguinte** (faturas de 2026: até 28/02/2027). Em alguns anos a AT prolongou; confirmar.
+- Se não forem classificadas, segundo vários guias (CGD, e-konomista, Doutor Finanças; a página oficial não o diz), acabam em **Despesas Gerais Familiares**, que tem teto (250 € por sujeito passivo). Perde-se a dedução que seria noutro setor (ex.: saúde, restauração).
+- Depois: a partir de 15 de março vê-se o que a AT considerou; até 31 de março pode reclamar-se.
+
+## Como o estagiário (contabil-ia) trata disto
+1. O cliente (ou o contabilista) faz login e exporta o CSV em Faturação › Adquirente › "Obter dados para Excel". O ficheiro fica em `data/`, nunca no Git.
+2. `contabil/setores.py` lê as **pendentes** e **propõe** um setor para cada uma, com o motivo e a certeza:
+   - **provável**: regra conhecida (ex.: supermercado → Despesas Gerais Familiares);
+   - **perguntar**: não há regra segura (ex.: farmácia, porque pode ser saúde ou não; emitente desconhecido; cliente com atividade aberta).
+3. Uma **pessoa** confere a proposta e classifica no e-Fatura. O contabil-ia **não submete nada** no portal (regra do projeto: portais só leitura).
+4. O que ficar em "perguntar" passa a pergunta ao cliente (rascunho, como em `pendencias.py`).
+
+## Cuidados conhecidos
+- Um supermercado pode ter restaurante na loja: uma refeição lá é **Restauração e Alojamento** (dedução de parte do IVA), não despesa geral. Por isso supermercado é "provável", não "certo".
+- O CSV não traz os CAE do emitente nem as opções que o e-Fatura oferece; a proposta tem de ser uma das que o ecrã "Resolver pendências" mostrar.
+- Nota de crédito vem com total positivo no CSV.
+
+Fontes:
+- https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Cidadaos/Rendimentos/Declaracao/e_Fatura (causas, setores, prazo)
+- https://www.cgd.pt/Site/Saldo-Positivo/leis-e-impostos/Pages/fatura-validar-verificar-corrigir-faturas.aspx
+- https://www.e-konomista.pt/faturas-pendentes/
+- https://www.doutorfinancas.pt/impostos/irs/qual-a-importancia-do-cae-na-validacao-de-faturas-para-o-irs/

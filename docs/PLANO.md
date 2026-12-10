@@ -10,6 +10,7 @@ Ideia: tirar-lhes o trabalho repetitivo (lançar faturas, ir aos portais) sem ti
 4. Servidor MCP sem ferramentas de aprovar, pagar, apagar ou entregar. 18 testes.
 6. (10/12, casa) **Primeiro CSV verdadeiro do e-Fatura** (do Nuno, fica em `data/`, fora do Git). O leitor recusou-o com razão: o e-Fatura junta "NIF - Nome" numa só coluna e "número / ATCUD" noutra. Leitor corrigido (lê também Tipo e Situação), 32/32 faturas lidas, teste novo com o formato real e dados fictícios. 31 testes.
    - Atenção: a **nota de crédito vem com total positivo**; quem somar tem de a subtrair pelo Tipo.
+7. (10/12, casa) **Faturas "Pendente" do e-Fatura**: o que são, prazo e setores em [`E-FATURA-PENDENTES.md`](E-FATURA-PENDENTES.md). `contabil/setores.py` propõe o setor de cada pendente com certeza e motivo (supermercado → provável; farmácia, desconhecido ou cliente com atividade → perguntar); ferramenta MCP `setores_efatura`; nada é submetido no portal. Nas 17 pendentes do Nuno: 17 prováveis (Despesas Gerais Familiares), prazo 28/02/2027. 39 testes.
 5. (10/12, tarde) **Pendências por cliente** e **rascunho do pedido ao cliente** (passos 1 e 2 abaixo). 30 testes.
 
 ## A ideia (10/12, do Nuno)
