@@ -28,6 +28,22 @@ class TestLerEFatura(ComPastaTemporaria):
         self.assertEqual(f["nome_emitente"], "Café Ção")
         self.assertEqual(f["total"], Decimal("9.99"))
 
+    def test_formato_real_do_efatura(self):
+        # cabeçalho e forma das linhas copiados de uma exportação real (10/12/2026); dados fictícios
+        cab = ('"Setor";"Emitente";"Nº Fatura / ATCUD";"Tipo";"Data Emissão";"Total";"IVA";'
+               '"Base Tributável";"Situação";"Comunicação  Emitente";"Comunicação  Adquirente"\n')
+        c = self._csv("﻿" + cab +
+                      f'"Outros";"{NIF_FORNECEDOR} - Papelaria Exemplo Lda";"FR SE1/40 / ABCD1234-40";'
+                      '"Fatura-recibo";"2026-10-16";"1.030,90 €";"5,78 €";"25,12 €";"Registado";"X";""\n'
+                      f'"";"{NIF_FORNECEDOR} - Papelaria Exemplo Lda";"NC A/7";"Nota de crédito";'
+                      '"2026-10-20";"6,32 €";"0,36 €";"5,96 €";"Pendente";"X";""')
+        a, nc = ler_csv(c)
+        self.assertEqual((a["nif_emitente"], a["nome_emitente"]), (NIF_FORNECEDOR, "Papelaria Exemplo Lda"))
+        self.assertEqual((a["numero"], a["atcud"]), ("FR SE1/40", "ABCD1234-40"))
+        self.assertEqual((a["tipo"], a["situacao"]), ("Fatura-recibo", "Registado"))
+        self.assertEqual(a["total"], Decimal("1030.90"))
+        self.assertEqual((nc["numero"], nc["atcud"], nc["tipo"]), ("NC A/7", "", "Nota de crédito"))
+
     def test_recusa_ficheiro_sem_colunas_essenciais(self):
         with self.assertRaises(FicheiroInvalido):
             ler_csv(self._csv("Nome;Morada\nA;B\n"))

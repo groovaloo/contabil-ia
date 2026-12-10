@@ -8,6 +8,8 @@ Ideia: tirar-lhes o trabalho repetitivo (lançar faturas, ir aos portais) sem ti
 2. Ficha de clientes, faturas por cliente (verificação do NIF do adquirente), resumo por mês e taxa de IVA.
 3. Portais por cliente: só Finanças e Segurança Social.
 4. Servidor MCP sem ferramentas de aprovar, pagar, apagar ou entregar. 18 testes.
+6. (10/12, casa) **Primeiro CSV verdadeiro do e-Fatura** (do Nuno, fica em `data/`, fora do Git). O leitor recusou-o com razão: o e-Fatura junta "NIF - Nome" numa só coluna e "número / ATCUD" noutra. Leitor corrigido (lê também Tipo e Situação), 32/32 faturas lidas, teste novo com o formato real e dados fictícios. 31 testes.
+   - Atenção: a **nota de crédito vem com total positivo**; quem somar tem de a subtrair pelo Tipo.
 5. (10/12, tarde) **Pendências por cliente** e **rascunho do pedido ao cliente** (passos 1 e 2 abaixo). 30 testes.
 
 ## A ideia (10/12, do Nuno)
@@ -20,7 +22,7 @@ Resultado: ler faturas e conferir com o e-Fatura já existe (TOConline da Ordem,
 O espaço provável está nas **pendências por cliente** e nos **pedidos ao cliente**.
 
 ## Próximos passos (um de cada vez)
-1. ~~Pendências por cliente~~ (feito: e-Fatura em CSV contra documentos entregues). Falta: testar com um CSV verdadeiro do e-Fatura; acrescentar as mensagens novas da AT e da Segurança Social (o trataki já as lê, precisa de login real).
+1. ~~Pendências por cliente~~ (feito: e-Fatura em CSV contra documentos entregues). Testado com um CSV verdadeiro (10/12). Falta: acrescentar as mensagens novas da AT e da Segurança Social (o trataki já as lê, precisa de login real).
 2. ~~Pedido ao cliente~~ (feito: rascunho; uma pessoa revê e envia).
 3. **Movimentos do banco sem fatura**: extrato (CSV) contra as faturas; o que não bate entra nas pendências.
 4. **Ler o programa do gabinete por MCP, só leitura**: primeiro TOConline (API aberta; reaproveitar o MCP comunitário só com ferramentas de leitura), quando houver uma conta para testar. Depois Primavera. Ver `PESQUISA-MERCADO.md`.

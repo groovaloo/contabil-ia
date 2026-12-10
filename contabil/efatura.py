@@ -1,9 +1,12 @@
 """Lê a lista de faturas de um cliente exportada do e-Fatura (CSV).
 
 O ficheiro é posto por uma pessoa em `data/clientes/<NIF>/efatura/AAAA-MM.csv`.
-Os nomes exatos das colunas do e-Fatura ainda não foram confirmados com um ficheiro real,
-por isso as colunas são reconhecidas por palavras-chave e a leitura recusa um ficheiro
-em que não encontre as colunas essenciais (nunca devolve uma lista vazia por engano).
+Formato real confirmado a 10/12/2026 ("Obter dados para Excel" em Faturação › Adquirente):
+UTF-8 com BOM, separador ";", e as colunas
+  Setor; Emitente; Nº Fatura / ATCUD; Tipo; Data Emissão; Total; IVA; Base Tributável; Situação; ...
+com "Emitente" = "NIF - Nome", "Nº Fatura / ATCUD" = "FT A/1 / ATCUD" e valores "30,90 €".
+As colunas continuam a ser reconhecidas por palavras-chave (o formato pode mudar) e a leitura
+recusa um ficheiro em que não encontre as colunas essenciais (nunca devolve uma lista vazia por engano).
 """
 from __future__ import annotations
 
@@ -34,6 +37,22 @@ _COLUNAS = {
     "total": [{"total"}, {"valor"}],
 }
 _ESSENCIAIS = ("nif_emitente", "numero", "data", "total")
+_OPCIONAIS = {"tipo": [{"tipo"}], "situacao": [{"situacao"}]}
+_ATCUD = re.compile(r"^[A-Z0-9]{8,}-\d+$")
+
+
+def _separar_emitente(texto: str) -> tuple[str, str]:
+    """'500000018 - Nome Lda' -> ('500000018', 'Nome Lda')."""
+    m = re.match(r"^\s*(\d{9})\s*-\s*(.*)$", texto or "")
+    return (m.group(1), m.group(2).strip()) if m else ("", (texto or "").strip())
+
+
+def _separar_atcud(texto: str) -> tuple[str, str]:
+    """'FR SE1/40 / ABCD1234-40' -> ('FR SE1/40', 'ABCD1234-40')."""
+    numero, sep, resto = (texto or "").strip().rpartition(" / ")
+    if sep and _ATCUD.match(resto.strip()):
+        return numero.strip(), resto.strip()
+    return (texto or "").strip(), ""
 
 
 def _mapear(cabecalho: list[str]) -> dict[str, int]:
@@ -88,6 +107,14 @@ def ler_csv(caminho: str | Path) -> list[dict]:
     if not linhas:
         raise FicheiroInvalido("O ficheiro do e-Fatura está vazio.")
     mapa = _mapear(linhas[0])
+    if "nif_emitente" not in mapa and "nome_emitente" in mapa:
+        mapa["nif_emitente"] = mapa["nome_emitente"]  # e-Fatura: "NIF - Nome" numa só coluna
+    palavras = [set(_simples(c).split()) for c in linhas[0]]
+    for campo, alternativas in _OPCIONAIS.items():
+        idx = next((i for i, p in enumerate(palavras) for alt in alternativas
+                    if alt <= p and i not in mapa.values()), None)
+        if idx is not None:
+            mapa[campo] = idx
     faltam = [c for c in _ESSENCIAIS if c not in mapa]
     if faltam:
         raise FicheiroInvalido(
@@ -98,8 +125,12 @@ def ler_csv(caminho: str | Path) -> list[dict]:
         def col(campo):
             i = mapa.get(campo)
             return linha[i].strip() if i is not None and i < len(linha) else ""
-        f = {"nif_emitente": re.sub(r"\D", "", col("nif_emitente")),
-             "nome_emitente": col("nome_emitente"), "numero": col("numero"),
+        nif, nome = re.sub(r"\D", "", col("nif_emitente")), col("nome_emitente")
+        if mapa.get("nif_emitente") == mapa.get("nome_emitente"):
+            nif, nome = _separar_emitente(col("nome_emitente"))
+        numero, atcud = _separar_atcud(col("numero"))
+        f = {"nif_emitente": nif, "nome_emitente": nome, "numero": numero, "atcud": atcud,
+             "tipo": col("tipo"), "situacao": col("situacao"),
              "data": _data_iso(col("data")), "total": _valor(col("total"))}
         if not f["nif_emitente"] or not f["numero"] or f["data"] is None or f["total"] is None:
             problemas.append(f"linha {n}: não consegui ler ({linha})")
