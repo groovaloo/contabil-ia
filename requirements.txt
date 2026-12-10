@@ -1,0 +1,5 @@
+# contabil-ia e faturas-ia: só a biblioteca padrão do Python, mais pdftotext (poppler-utils)
+# e tesseract-ocr com português, instalados no sistema.
+# Servidor MCP (mesma versão que o trataki-mcp usa):
+mcp>=1.23.0,<2
+# Para usar os portais, instalar também: pip install -r vendor/trataki-mcp/requirements.txt

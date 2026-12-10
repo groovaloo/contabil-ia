@@ -1,0 +1,9 @@
+[submodule "vendor/faturas-ia"]
+	path = vendor/faturas-ia
+	url = https://github.com/groovaloo/faturas-ia
+[submodule "vendor/trataki-mcp"]
+	path = vendor/trataki-mcp
+	url = https://github.com/groovaloo/trataki-mcp
+[submodule "vendor/carreira-rag"]
+	path = vendor/carreira-rag
+	url = https://github.com/groovaloo/carreira-rag
