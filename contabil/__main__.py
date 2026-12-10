@@ -9,6 +9,7 @@
     python -m contabil pendencias NIF 2026-11      # e-Fatura contra documentos entregues
     python -m contabil pedido NIF 2026-11 --ate 15/12   # rascunho do pedido ao cliente (não envia)
     python -m contabil servidor           # servidor MCP (stdio)
+    python -m contabil demo               # demonstração com dados fictícios (pasta temporária)
 
 Os dados ficam em ./data (ou CONTABIL_DATA). A pasta data/ nunca vai para o Git.
 """
@@ -57,8 +58,13 @@ def _main(argv=None) -> None:
     rever.add_argument("nif")
     rever.add_argument("--porta", type=int, default=8000)
     sub.add_parser("servidor")
+    sub.add_parser("demo")
     args = p.parse_args(argv)
 
+    if args.comando == "demo":
+        from .demo import correr
+        print(correr())
+        return
     registo = Registo()
     if args.comando == "cliente-novo":
         _mostrar(registo.criar(args.nif, args.nome))

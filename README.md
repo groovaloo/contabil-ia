@@ -1,62 +1,122 @@
 # contabil-ia
 
-**Um estagiário de contabilidade feito com IA: prepara o trabalho, o contabilista revê e decide.**
+**An AI accounting intern for small Portuguese accounting offices: it prepares the work, the accountant reviews and decides.**
 
-Para gabinetes pequenos. Funções do estagiário e o que já está feito: [`docs/ESTAGIARIO.md`](docs/ESTAGIARIO.md).
+![tests](https://github.com/groovaloo/contabil-ia/actions/workflows/tests.yml/badge.svg)
 
-Junta numa ficha por cliente ferramentas que já existem e estão testadas:
+*Em português: um estagiário de contabilidade feito com IA. A documentação de trabalho, em [`docs/`](docs/), está em português.*
 
-| Ferramenta (em `vendor/`) | O que faz aqui |
+## The problem
+
+A small accounting office spends hours every month on repetitive work for each client: comparing
+what the Tax Authority's e-Fatura portal shows with the documents the client actually delivered,
+writing to clients to ask for what is missing, and, at IRS time, sorting each person's "Pending"
+e-Fatura invoices into the right deduction sector before the deadline. In Portugal, a certified
+accountant trains an intern to do exactly this kind of preparatory work
+([`docs/ESTAGIARIO.md`](docs/ESTAGIARIO.md)). This project builds that intern with AI, under the
+same rule: **the intern prepares, the accountant decides**.
+
+## What I built
+
+One file per client of the office, around tools that already exist and are tested on their own:
+
+| Tool (Git submodule in `vendor/`) | What it does here |
 |---|---|
-| [faturas-ia](https://github.com/groovaloo/faturas-ia) | Lê faturas (PDF ou foto), confere NIF, IVA e somas, e só grava com aprovação de uma pessoa |
-| [trataki-mcp](https://github.com/groovaloo/trataki-mcp) | Lê o Portal das Finanças e a Segurança Social Direta; o login é sempre feito por uma pessoa |
-| [carreira-rag](https://github.com/groovaloo/carreira-rag) | Pesquisa em documentos com citação da fonte (ainda não ligado, ver `docs/PLANO.md`) |
+| [faturas-ia](https://github.com/groovaloo/faturas-ia) | A local AI model reads invoices (PDF or photo); code checks tax number, VAT and totals; nothing is saved without a person's approval |
+| [trataki-mcp](https://github.com/groovaloo/trataki-mcp) | Reads the Tax Authority and Social Security portals; a person always does the login |
+| [carreira-rag](https://github.com/groovaloo/carreira-rag) | Search in documents with the source quoted (not connected yet) |
 
-As ferramentas entram como submódulos Git: o código não é copiado, cada uma continua no seu repositório.
+What this repository adds:
 
-## O que este repositório acrescenta
+- **Client records** ([`clientes.py`](contabil/clientes.py)): validated tax number (NIF), one folder per client, nothing shared between clients.
+- **Invoices per client** ([`faturas.py`](contabil/faturas.py)): each client has their own ledger. An invoice issued to **another NIF** is an error and only goes in if a person confirms it.
+- **What is missing, per client** ([`pendencias.py`](contabil/pendencias.py)): crosses the month's e-Fatura export with the documents the client delivered: missing documents, different amounts, and documents the Tax Authority does not show. Then writes the **draft message to the client**. A person reviews and sends it.
+- **Deduction sector for "Pending" invoices** ([`setores.py`](contabil/setores.py)): for each pending invoice, a proposed sector, how sure it is ("likely" or "ask the client") and why, with the legal rule when there is one (health only counts at 0 % or 6 % VAT, or at 23 % with a prescription: Personal Income Tax Code, art. 78-C). These are plain rules, not a model, so every proposal can be explained. Research and sources: [`docs/E-FATURA-PENDENTES.md`](docs/E-FATURA-PENDENTES.md).
+- **MCP server** ([`servidor.py`](contabil/servidor.py)) with 9 tools for an AI assistant. **None of them approves, rejects, deletes, pays, sends or submits anything**, and a test makes sure of it.
 
-- **Ficha de clientes do gabinete** (`contabil/clientes.py`): NIF validado, uma pasta por cliente, nada partilhado entre clientes.
-- **Faturas por cliente** (`contabil/faturas.py`): cada cliente tem o seu livro. Uma fatura passada a **outro NIF** é erro e não entra sem uma pessoa o confirmar; uma fatura **sem NIF do adquirente** é aviso. Resumo das faturas aprovadas por mês e por taxa de IVA.
-- **Portais por cliente** (`contabil/portais.py`): cada cliente é um `user_id` próprio no trataki-mcp, só com Finanças e Segurança Social. Qualquer outro módulo é recusado.
-- **Pendências por cliente** (`contabil/pendencias.py`): cruza o e-Fatura do mês (CSV exportado do portal) com os documentos que o cliente entregou. Mostra o que falta, os valores diferentes e o que foi entregue mas não aparece na AT. Faz o **rascunho do pedido ao cliente** (documento, data, valor, data limite); uma pessoa revê e envia.
-- **Servidor MCP** (`contabil/servidor.py`) com 8 ferramentas para um assistente de IA. **Nenhuma aprova, rejeita, apaga, paga ou entrega nada**, e um teste garante isso. Aprovar faz-se só no ecrã de revisão.
-
-## Usar
+## Try it (fictitious data, no AI model needed)
 
 ```bash
 git clone --recurse-submodules https://github.com/groovaloo/contabil-ia
 cd contabil-ia
 pip install -r requirements.txt
-
-python -m contabil cliente-novo 500000018 "Cliente Exemplo, Lda"
-# pôr as faturas em data/clientes/500000018/faturas/caixa/
-python -m contabil processar 500000018     # precisa de um LLM local (ver faturas-ia)
-python -m contabil rever 500000018         # ecrã de revisão em http://127.0.0.1:8000
-python -m contabil resumo 500000018
-python -m contabil portais 500000018       # ativa Finanças + Segurança Social no trataki-mcp
-# pôr o CSV do e-Fatura do mês em data/clientes/500000018/efatura/2026-11.csv
-python -m contabil pendencias 500000018 2026-11
-python -m contabil pedido 500000018 2026-11 --ate 15/12   # rascunho; não envia nada
+python -m contabil demo
 ```
 
-Ligar a um assistente (ex.: Claude Code), com os dois servidores lado a lado:
+It runs in a temporary folder and shows, for a fictitious café and a fictitious person:
+
+```
+1. Café Exemplo, Lda: e-Fatura de novembro contra os documentos entregues
+   No e-Fatura: 4 faturas. Entregues pelo cliente: 3.
+
+   Em falta        FT E/5521   Eletricidade Exemplo, SA   212,36 €
+   Em falta        FT A/118    Papelaria Exemplo, Lda     61,50 €
+   Valor diferente FT 2026/77  Gráfica Exemplo, Lda       AT 145,00 € / documento 140,00 €
+   Sem e-Fatura    FS 9/12     Papelaria Exemplo, Lda     8,90 €
+
+   Rascunho do pedido ao cliente (uma pessoa revê e envia): ...
+
+2. Ana Exemplo: faturas "Pendente" no e-Fatura (IRS)
+   6 pendentes; prazo para classificar: 28/02/2027.
+
+   Supermercado Exemplo, SA       54,12 €  Despesas Gerais Familiares      provável
+   Farmácia Exemplo, Lda          18,75 €  Saúde                           perguntar
+   ...
+   3 prováveis, 3 para perguntar ao cliente.
+   Proposta para uma pessoa conferir e classificar no e-Fatura. Nada foi submetido.
+```
+
+## Tested on real data
+
+With the owner's permission, on one person's real e-Fatura (December 2026). The data stays in
+`data/`, which never goes to Git.
+
+- **Reading the real export:** the first real CSV was rejected by the reader, correctly: the portal
+  joins "NIF - Name" and "number / ATCUD" in single columns. The reader was fixed, and a test with
+  the real layout and fictitious values was added. Result: 32 of 32 invoices read.
+- **Sector proposals:** 17 pending invoices in that export; all 17 proposed as general family
+  expenses ("likely"); all 17 confirmed by the person.
+- **The whole year, in the portal:** 70 pending invoices classified by the person, after approving
+  each group (69 general family expenses, 1 health purchase after checking its 6 % VAT).
+  A pharmacy purchase at 23 % VAT without a prescription stayed out of health, as the law says.
+  One credit note was left pending on purpose, for the person to deal with.
+- **Not yet tested in an accounting office.** Next steps: [`docs/PLANO.md`](docs/PLANO.md).
+
+## Use with your own data
+
+```bash
+python -m contabil cliente-novo 500000018 "Cliente Exemplo, Lda"
+# invoices in data/clientes/500000018/faturas/caixa/
+python -m contabil processar 500000018     # needs a local LLM (see faturas-ia)
+python -m contabil rever 500000018         # review screen at http://127.0.0.1:8000
+python -m contabil resumo 500000018
+python -m contabil portais 500000018       # Tax Authority + Social Security in trataki-mcp
+# the month's e-Fatura CSV in data/clientes/500000018/efatura/2026-11.csv
+python -m contabil pendencias 500000018 2026-11
+python -m contabil pedido 500000018 2026-11 --ate 15/12   # draft only; sends nothing
+```
+
+Connect it to an AI assistant (for example Claude Code), next to the portals server:
 
 ```bash
 claude mcp add contabil-ia -- python3 -m contabil servidor
 claude mcp add trataki -e TRATAKI_MASTER_KEY=$(openssl rand -base64 32) -- python3 vendor/trataki-mcp/server.py
 ```
 
-Os dados ficam em `./data` (ou `CONTABIL_DATA`), só no computador do gabinete, e nunca vão para o Git.
+Data lives in `./data` (or `CONTABIL_DATA`), only on the office's computer, and never goes to Git.
 
-## Testes
+## Tests
 
 ```bash
 python -m unittest discover -s tests -t . -v
 ```
 
-30 testes, com NIF fictícios: fichas, isolamento entre clientes, fatura de outro NIF, resumo só de faturas aprovadas, leitura do CSV do e-Fatura (recusa ficheiros e linhas que não consegue ler, em vez de os ignorar), cruzamento e-Fatura contra documentos, rascunho do pedido, módulos de portal permitidos, servidor MCP sem ferramentas de aprovar, pagar ou enviar, nenhum email nem caminho pessoal no código.
+42 tests, all with fictitious tax numbers: client records, isolation between clients, an invoice
+issued to another NIF, totals only from approved invoices, reading the e-Fatura CSV (real layout;
+files and lines it cannot read are refused, not skipped), e-Fatura against delivered documents, the
+draft message, deduction sectors and the deadline, allowed portal modules, an MCP server with no
+tool to approve, pay or send, no personal email or path in the code, and the demo.
 
-## Estado
+## License
 
-Início (10/12/2026). Ainda não foi testado num gabinete real, nem com um CSV verdadeiro do e-Fatura (as colunas são reconhecidas por palavras-chave). Próximos passos em [`docs/PLANO.md`](docs/PLANO.md).
+[MIT](LICENSE). The tools in `vendor/` keep their own licenses (all MIT).
