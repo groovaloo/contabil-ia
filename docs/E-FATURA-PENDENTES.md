@@ -38,6 +38,7 @@ O período por omissão da pesquisa são só os últimos meses: para o ano todo,
 - Um supermercado pode ter restaurante na loja: uma refeição lá é **Restauração e Alojamento** (dedução de parte do IVA), não despesa geral. Por isso supermercado é "provável", não "certo".
 - O CSV não traz os CAE do emitente nem as opções que o e-Fatura oferece; a proposta tem de ser uma das que o ecrã "Resolver pendências" mostrar.
 - Nota de crédito vem com total positivo no CSV.
+- Uma nota de crédito pode anular uma fatura de **outro ano**. A lista não diz qual: procurar o mesmo NIF de emitente nos anos anteriores (a pesquisa é por ano) e, para ter a certeza, pedir o PDF, que indica a fatura de origem. Notas de crédito de um fornecedor com quem o cliente tem um litígio: não classificar sem falar com o cliente.
 - Lojas de saúde de cadeias de supermercado (ex.: Pharmacontinente) são outra empresa e outro NIF: tratar como farmácia (perguntar), não como supermercado.
 
 Fontes:
