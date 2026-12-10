@@ -1,11 +1,11 @@
-"""Ferramentas que um assistente de IA pode usar. Só leem, criam fichas ou põem faturas na fila.
+"""Ferramentas que um assistente de IA pode usar. Só leem, criam fichas, põem faturas na fila ou fazem rascunhos.
 
 De propósito, NÃO há ferramenta para aprovar, rejeitar, apagar, pagar ou entregar nada:
 aprovar uma fatura só se faz no ecrã de revisão, por uma pessoa (`python -m contabil rever NIF`).
 """
 from __future__ import annotations
 
-from . import faturas, portais
+from . import faturas, pendencias, portais
 from .clientes import Registo
 
 ESQUEMAS = {
@@ -18,6 +18,16 @@ ESQUEMAS = {
                           {"nif": {"type": "string"}}, ["nif"]),
     "resumo_cliente": ("Totais das faturas já aprovadas por uma pessoa, por mês e por taxa de IVA.",
                        {"nif": {"type": "string"}}, ["nif"]),
+    "pendencias_cliente": ("O que falta ao cliente num mês: faturas no e-Fatura que o cliente não entregou, "
+                           "valores diferentes e documentos que não aparecem na AT.",
+                           {"nif": {"type": "string"}, "mes": {"type": "string", "description": "AAAA-MM"}},
+                           ["nif", "mes"]),
+    "rascunho_pedido_cliente": ("Rascunho de mensagem a pedir ao cliente os documentos em falta. "
+                                "Não manda nada: uma pessoa revê e envia.",
+                                {"nif": {"type": "string"}, "mes": {"type": "string", "description": "AAAA-MM"},
+                                 "data_limite": {"type": "string", "description": "ex.: 15/12"},
+                                 "assinatura": {"type": "string"}},
+                                ["nif", "mes", "data_limite"]),
     "portais_cliente": ("Diz que user_id usar no trataki-mcp para este cliente e que portais tem ativos.",
                         {"nif": {"type": "string"}}, ["nif"]),
 }
@@ -51,6 +61,12 @@ class Ferramentas:
 
     def resumo_cliente(self, nif):
         return faturas.resumo(self.registo, nif)
+
+    def pendencias_cliente(self, nif, mes):
+        return pendencias.pendencias(self.registo, nif, mes)
+
+    def rascunho_pedido_cliente(self, nif, mes, data_limite, assinatura="O gabinete"):
+        return pendencias.rascunho_pedido(self.registo, nif, mes, data_limite, assinatura)
 
     def portais_cliente(self, nif):
         return portais.estado(self.registo, nif)

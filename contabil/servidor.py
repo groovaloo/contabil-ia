@@ -13,6 +13,8 @@ from mcp.server import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 
 from .clientes import ClienteDesconhecido, ClienteInvalido
+from .efatura import FicheiroInvalido
+from .pendencias import MesInvalido
 from .ferramentas import ESQUEMAS, Ferramentas
 from .portais import ModuloNaoPermitido
 
@@ -36,7 +38,8 @@ def criar_servidor(ferramentas: Ferramentas | None = None) -> Server:
         try:
             resultado = await asyncio.to_thread(ferramentas.chamar, nome, argumentos)
             texto = json.dumps(resultado, ensure_ascii=False, indent=2, default=str)
-        except (ClienteDesconhecido, ClienteInvalido, ModuloNaoPermitido, KeyError, TypeError) as erro:
+        except (ClienteDesconhecido, ClienteInvalido, ModuloNaoPermitido, FicheiroInvalido, MesInvalido,
+                KeyError, TypeError) as erro:
             texto = f"Não foi possível: {erro}"
         except Exception as erro:  # uma falha tem de chegar à pessoa, não desaparecer
             texto = f"Erro: {type(erro).__name__}: {erro}"

@@ -8,6 +8,7 @@ Ideia: tirar-lhes o trabalho repetitivo (lançar faturas, ir aos portais) sem ti
 2. Ficha de clientes, faturas por cliente (verificação do NIF do adquirente), resumo por mês e taxa de IVA.
 3. Portais por cliente: só Finanças e Segurança Social.
 4. Servidor MCP sem ferramentas de aprovar, pagar, apagar ou entregar. 18 testes.
+5. (10/12, tarde) **Pendências por cliente** e **rascunho do pedido ao cliente** (passos 1 e 2 abaixo). 30 testes.
 
 ## A ideia (10/12, do Nuno)
 O projeto é um **estagiário de contabilidade feito com IA**: o contabilista é o patrono, a IA prepara.
@@ -19,8 +20,8 @@ Resultado: ler faturas e conferir com o e-Fatura já existe (TOConline da Ordem,
 O espaço provável está nas **pendências por cliente** e nos **pedidos ao cliente**.
 
 ## Próximos passos (um de cada vez)
-1. **Pendências por cliente**: uma lista do que falta a cada cliente no mês (fatura no e-Fatura sem documento entregue, mensagens novas da AT e da Segurança Social). Usa o que o trataki já lê.
-2. **Pedido ao cliente**: rascunho claro (documento, período, data limite). Uma pessoa revê e envia; a IA nunca envia.
+1. ~~Pendências por cliente~~ (feito: e-Fatura em CSV contra documentos entregues). Falta: testar com um CSV verdadeiro do e-Fatura; acrescentar as mensagens novas da AT e da Segurança Social (o trataki já as lê, precisa de login real).
+2. ~~Pedido ao cliente~~ (feito: rascunho; uma pessoa revê e envia).
 3. **Movimentos do banco sem fatura**: extrato (CSV) contra as faturas; o que não bate entra nas pendências.
 4. **Ler o programa do gabinete por MCP, só leitura**: primeiro TOConline (API aberta; reaproveitar o MCP comunitário só com ferramentas de leitura), quando houver uma conta para testar. Depois Primavera. Ver `PESQUISA-MERCADO.md`.
 5. **Documentos do cliente com citações** (carreira-rag).

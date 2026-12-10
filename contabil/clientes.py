@@ -15,7 +15,8 @@ class ClienteInvalido(ValueError):
 
 
 class ClienteDesconhecido(KeyError):
-    pass
+    def __str__(self) -> str:  # KeyError põe aspas à volta da mensagem
+        return str(self.args[0]) if self.args else ""
 
 
 def normalizar_nif(nif) -> str:
@@ -58,7 +59,7 @@ class Registo:
                  "criado_em": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         dados[nif] = ficha
         self._gravar(dados)
-        for sub in ("faturas/caixa", "faturas/processadas", "documentos"):
+        for sub in ("faturas/caixa", "faturas/processadas", "efatura", "documentos"):
             (self.pasta(nif) / sub).mkdir(parents=True, exist_ok=True)
         return ficha
 
