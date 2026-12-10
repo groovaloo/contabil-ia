@@ -1,6 +1,8 @@
 # contabil-ia
 
-**IA para gabinetes de contabilidade pequenos. A IA lê e prepara; uma pessoa aprova.**
+**Um estagiário de contabilidade feito com IA: prepara o trabalho, o contabilista revê e decide.**
+
+Para gabinetes pequenos. Funções do estagiário e o que já está feito: [`docs/ESTAGIARIO.md`](docs/ESTAGIARIO.md).
 
 Junta numa ficha por cliente ferramentas que já existem e estão testadas:
 
