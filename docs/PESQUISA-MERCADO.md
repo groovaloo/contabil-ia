@@ -49,3 +49,19 @@ com regras de segurança num processo real).
 - Jasmin: https://www.jasminsoftware.pt/blog/gestao-de-tempo-contabilistas/
 - InvoiceXpress: https://pplware.sapo.pt/?p=1126668
 - Inquéritos na Ordem: https://www.occ.pt/index.php/pt-pt/noticias/inquerito-sobre-o-workaholism-e-burnout-dos-trabalhadores
+
+## Ligar por MCP aos programas que os gabinetes já usam (10/12/2026)
+| Programa | Ligação possível | Notas |
+|---|---|---|
+| **TOConline** | API aberta (OpenAPI, OAuth): https://api-docs.toconline.pt | Cobre **faturação**: clientes, fornecedores, documentos de venda e compra, pagamentos. **Não aparece contabilidade** (lançamentos, plano de contas) nem e-Fatura. Já existe um MCP comunitário, alpha, MIT: https://github.com/themiguelamador/toconline-mcp |
+| **Primavera (Cegid) v10** | Web API REST, inclui o módulo de Contabilidade | Instalada no servidor do cliente e **licenciada à parte**. Cloud (Jasmin/ROSE): REST com OAuth 2.0 |
+| **Sage 50c** | API "Windows Desktop" (add-on em C# / interop) | Mais difícil; não é um serviço web |
+| **ARTSOFT** | Não encontrei API pública | |
+
+**O MCP do TOConline que já existe pode escrever**: apagar, finalizar e anular documentos e comunicar à AT,
+com um simples `confirm=true` que a própria IA pode passar. Se for usado, só com as ferramentas de leitura.
+
+**Vantagem:** ler o que o gabinete já tem no programa torna as pendências mais certeiras
+(ex.: compra no e-Fatura que ainda não está no programa) e o contabilista não muda de software.
+**Limites:** uma ligação diferente por programa; precisa de credenciais de cada empresa e de uma conta
+para testar; escrever no programa do gabinete fica proibido (regra do projeto).
